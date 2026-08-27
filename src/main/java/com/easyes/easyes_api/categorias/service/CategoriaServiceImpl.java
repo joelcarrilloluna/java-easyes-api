@@ -7,9 +7,6 @@ import com.easyes.easyes_api.categorias.mapper.CategoriaMapper;
 import com.easyes.easyes_api.categorias.model.Categoria;
 import com.easyes.easyes_api.categorias.repository.CategoriaRepository;
 import com.easyes.easyes_api.exception.ResourceNotFoundException;
-import com.easyes.easyes_api.transacciones.dto.TransaccionCreateDTO;
-import com.easyes.easyes_api.transacciones.dto.TransaccionResponseDTO;
-import com.easyes.easyes_api.transacciones.model.Transaccion;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -49,6 +46,7 @@ public class CategoriaServiceImpl implements CategoriaService {
                 .map(categoriaMapper::toResponseDTO)
                 .orElseThrow(() -> new ResourceNotFoundException("No se encontró la categoria con el id: " + id));
     }
+
     @Override
     @Transactional
     public CategoriaResponseDTO actualizar(Integer id, CategoriaUpdateDTO dto) {
@@ -65,7 +63,6 @@ public class CategoriaServiceImpl implements CategoriaService {
         Categoria actualizada = categoriaRepository.save(categoria);
 
         //Retornar el DTO de la respuesta
-
         return new CategoriaResponseDTO(
                 actualizada.getId(),
                 actualizada.getNombre(),
