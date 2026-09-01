@@ -24,6 +24,8 @@ public interface TransaccionRepository extends JpaRepository <Transaccion, Long>
 
     Page<Transaccion> findByTenantId(Integer tenantId, Pageable pageable);
 
+    boolean existsByCategoriaId(Integer categoriaId);
+
     @Query("""
            SELECT
                 t.id AS id,

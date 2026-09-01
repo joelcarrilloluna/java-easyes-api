@@ -6,7 +6,9 @@ import com.easyes.easyes_api.categorias.dto.CategoriaUpdateDTO;
 import com.easyes.easyes_api.categorias.mapper.CategoriaMapper;
 import com.easyes.easyes_api.categorias.model.Categoria;
 import com.easyes.easyes_api.categorias.repository.CategoriaRepository;
+import com.easyes.easyes_api.exception.RecursoEnUsoException;
 import com.easyes.easyes_api.exception.ResourceNotFoundException;
+import com.easyes.easyes_api.transacciones.repository.TransaccionRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -19,6 +21,7 @@ public class CategoriaServiceImpl implements CategoriaService {
 
     private final CategoriaRepository categoriaRepository;
     private final CategoriaMapper categoriaMapper;
+    private final TransaccionRepository transaccionRepository;
 
     @Override
 
@@ -75,8 +78,10 @@ public class CategoriaServiceImpl implements CategoriaService {
     @Override
     @Transactional
     public void eliminar(Integer id) {
-        if (!categoriaRepository.existsById(id)) {
-            throw new ResourceNotFoundException("No se encontró la categoría con el id: " + id);
+        Categoria categoria = categoriaRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("No se encontró la categoría con el id: " + id));
+        if (transaccionRepository.existsByCategoriaId(id)) {
+            throw new RecursoEnUsoException("No se puede eliminar la categoría: " + categoria.getNombre() + ", Porque tiene transacciones asociadas");
         }
         categoriaRepository.deleteById(id);
     }
