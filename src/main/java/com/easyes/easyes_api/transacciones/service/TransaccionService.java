@@ -1,5 +1,6 @@
 package com.easyes.easyes_api.transacciones.service;
 
+import com.easyes.easyes_api.transacciones.dto.ResumenFinancieroDTO;
 import com.easyes.easyes_api.transacciones.dto.TransaccionCreateDTO;
 import com.easyes.easyes_api.transacciones.dto.TransaccionResponseDTO;
 import com.easyes.easyes_api.transacciones.dto.TransaccionUpdateDTO;
@@ -17,7 +18,7 @@ public interface TransaccionService {
     List<TransaccionResponseDTO> obtenerTransaccionByTenant(Integer tenantId);
     Page<TransaccionResponseDTO> obtenerTransaccionByTenantPaginado(Integer page, Pageable pageable);
     BigDecimal obtenerBalance(Integer tenantId, LocalDate fechaInicial, LocalDate fechaFinal);
-
+    ResumenFinancieroDTO obtenerResumenFinanciero(Integer tenantId, LocalDate fechaInicial, LocalDate fechaFinal);
     TransaccionResponseDTO obtenerPorId(Long id);
     TransaccionResponseDTO actualizar(Long id, TransaccionUpdateDTO dto);
     void eliminar(Long id);

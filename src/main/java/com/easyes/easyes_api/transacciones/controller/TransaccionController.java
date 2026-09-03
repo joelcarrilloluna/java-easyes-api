@@ -1,5 +1,6 @@
 package com.easyes.easyes_api.transacciones.controller;
 
+import com.easyes.easyes_api.transacciones.dto.ResumenFinancieroDTO;
 import com.easyes.easyes_api.transacciones.dto.TransaccionCreateDTO;
 import com.easyes.easyes_api.transacciones.dto.TransaccionResponseDTO;
 import com.easyes.easyes_api.transacciones.dto.TransaccionUpdateDTO;
@@ -68,6 +69,16 @@ public class TransaccionController {
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)LocalDate fechaFinal){
         BigDecimal balance = transaccionService.obtenerBalance(tenantId, fechaInicial, fechaFinal);
         return ResponseEntity.ok(balance);
+    }
+
+    @GetMapping("/tenant/{tenantId}/resumen")
+    public ResponseEntity<ResumenFinancieroDTO> obtenerResumen(
+            @PathVariable Integer tenantId,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fechaFinal,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fechaInicial) {
+        ResumenFinancieroDTO resumen = transaccionService
+                .obtenerResumenFinanciero(tenantId, fechaInicial, fechaFinal);
+        return ResponseEntity.ok(resumen);
     }
 
     @GetMapping("/{id}")

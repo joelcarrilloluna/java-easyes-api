@@ -1,5 +1,6 @@
 package com.easyes.easyes_api.transacciones.repository;
 
+import com.easyes.easyes_api.transacciones.dto.ResumenFinancieroProjection;
 import com.easyes.easyes_api.transacciones.dto.TransaccionProjection;
 import com.easyes.easyes_api.transacciones.model.Transaccion;
 import org.springframework.data.domain.Page;
@@ -67,6 +68,18 @@ public interface TransaccionRepository extends JpaRepository <Transaccion, Long>
 
     @Query(value = "SELECT obtener_balance_tenant(:tenantId, :fechaInicial, :fechaFinal)", nativeQuery = true)
     BigDecimal obtenerBalanceTenant(
+            @Param("tenantId") Integer tenantId,
+            @Param("fechaInicial") LocalDate fechaInicial,
+            @Param("fechaFinal") LocalDate fechaFinal
+    );
+
+    @Query(value = """
+            SELECT 
+            (obtener_resumen_financiero(:tenantId, :fechaInicial, :fechaFinal)).total_ingresos AS totalIngresos,
+            (obtener_resumen_financiero(:tenantId, :fechaInicial, :fechaFinal)).total_egresos AS totalEgresos,
+            (obtener_resumen_financiero(:tenantId, :fechaInicial, :fechaFinal)).balance AS balance
+""", nativeQuery = true)
+    ResumenFinancieroProjection obtenerResumenFinanciero(
             @Param("tenantId") Integer tenantId,
             @Param("fechaInicial") LocalDate fechaInicial,
             @Param("fechaFinal") LocalDate fechaFinal

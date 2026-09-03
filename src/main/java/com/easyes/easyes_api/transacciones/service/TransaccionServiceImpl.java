@@ -1,9 +1,7 @@
 package com.easyes.easyes_api.transacciones.service;
 
 import com.easyes.easyes_api.exception.ResourceNotFoundException;
-import com.easyes.easyes_api.transacciones.dto.TransaccionCreateDTO;
-import com.easyes.easyes_api.transacciones.dto.TransaccionResponseDTO;
-import com.easyes.easyes_api.transacciones.dto.TransaccionUpdateDTO;
+import com.easyes.easyes_api.transacciones.dto.*;
 import com.easyes.easyes_api.transacciones.mapper.TransaccionMapper;
 import com.easyes.easyes_api.transacciones.model.Transaccion;
 import com.easyes.easyes_api.transacciones.repository.TransaccionRepository;
@@ -55,6 +53,23 @@ public class TransaccionServiceImpl implements TransaccionService{
     @Transactional(readOnly = true)
     public BigDecimal obtenerBalance(Integer tenantId, LocalDate fechaInicial, LocalDate fechaFinal){
         return transaccionRepository.obtenerBalanceTenant(tenantId, fechaInicial, fechaFinal);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public ResumenFinancieroDTO obtenerResumenFinanciero(
+            Integer tenantId,
+            LocalDate fechaInicial,
+            LocalDate fechaFinal) {
+
+        ResumenFinancieroProjection projection = transaccionRepository
+                .obtenerResumenFinanciero(tenantId, fechaInicial, fechaFinal);
+
+        return new ResumenFinancieroDTO(
+                projection.getTotalIngresos(),
+                projection.getTotalEgresos(),
+                projection.getBalance()
+        );
     }
 
     @Override
