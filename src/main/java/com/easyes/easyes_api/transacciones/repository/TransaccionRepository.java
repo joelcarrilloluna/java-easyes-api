@@ -27,6 +27,8 @@ public interface TransaccionRepository extends JpaRepository <Transaccion, Long>
 
     boolean existsByCategoriaId(Integer categoriaId);
 
+    Optional<Transaccion> findByIdAndTenantId(Long id, Integer tenantId);
+
     @Query("""
            SELECT
                 t.id AS id,

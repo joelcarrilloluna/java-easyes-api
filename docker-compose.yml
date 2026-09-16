@@ -1,7 +1,7 @@
 services:
-  jo_postgres:
+  easyes-postgres:
     image: postgres:16
-    container_name: jo_postgres
+    container_name: easyes-postgres
     environment:
       POSTGRES_USER: admin
       POSTGRES_PASSWORD: 12345

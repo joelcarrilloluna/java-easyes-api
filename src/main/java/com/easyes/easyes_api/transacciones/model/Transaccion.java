@@ -39,5 +39,6 @@ public class Transaccion extends AuditableEntity {
     @Column(columnDefinition = "TEXT")
     private String descripcion;
 
-
+    @Column(name = "beneficiario_id")
+    private Long beneficiarioId;
 }

@@ -35,9 +35,12 @@ public class AuthController {
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
-    /*@GetMapping("/hash")
+    //GET http://localhost:8080/api/v1/auth/hash
+    @GetMapping("/hash")
     public String generarHash() {
-        return passwordEncoder.encode("password123");
-    }*/
+        return passwordEncoder.encode("easyes26");
+    }
+
+
 
 }
