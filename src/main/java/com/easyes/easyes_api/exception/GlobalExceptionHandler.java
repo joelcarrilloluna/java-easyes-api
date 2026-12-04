@@ -103,16 +103,33 @@ public class GlobalExceptionHandler {
             DataIntegrityViolationException ex,
             HttpServletRequest request) {
 
-        //System.out.println("Violación de integridad en {}: {}" request.getRequestURI(), ex.getMostSpecificCause().getMessage());
+        String rootMessage = ex.getMostSpecificCause().getMessage();
+        log.error("DataIntegrityViolation en {}: {}", request.getRequestURI(), rootMessage, ex);
 
+        HttpStatus status = HttpStatus.CONFLICT;
+        String mensaje;
+
+        String lower = rootMessage != null ? rootMessage.toLowerCase() : "";
+
+        if (lower.contains("duplicate key") || lower.contains("unique constraint")) {
+            mensaje = "Ya existe un registro con esos datos";
+        } else if (lower.contains("foreign key")) {
+            mensaje = "El registro está siendo referenciado por otros datos";
+        } else if (lower.contains("not-null")) {
+            mensaje = "Faltan datos obligatorios";
+            status = HttpStatus.BAD_REQUEST;
+        } else {
+            mensaje = "Error de integridad en los datos";
+            status = HttpStatus.BAD_REQUEST;
+        }
 
         ErrorResponseDTO error = new ErrorResponseDTO(
-                HttpStatus.CONFLICT.value(),
-                "No se puede completar la operación porque el registro está siendo referenciado por otros datos",
+                status.value(),
+                mensaje,
                 request.getRequestURI(),
                 LocalDateTime.now()
         );
-        return ResponseEntity.status(HttpStatus.CONFLICT).body(error);
+        return ResponseEntity.status(status).body(error);
     }
 
         @ExceptionHandler(Exception.class)
@@ -146,6 +163,20 @@ public class GlobalExceptionHandler {
         public ResponseEntity<ErrorResponseDTO> handleRecursoEnUso(
                 RecursoEnUsoException ex,
                 HttpServletRequest request) {
+
+        ErrorResponseDTO error = new ErrorResponseDTO(
+                HttpStatus.CONFLICT.value(),
+                ex.getMessage(),
+                request.getRequestURI(),
+                LocalDateTime.now()
+        );
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(error);
+    }
+
+    @ExceptionHandler(BusinessExcepction.class)
+    public ResponseEntity<ErrorResponseDTO> handleBusinessException(
+            BusinessExcepction ex,
+            HttpServletRequest request) {
 
         ErrorResponseDTO error = new ErrorResponseDTO(
                 HttpStatus.CONFLICT.value(),

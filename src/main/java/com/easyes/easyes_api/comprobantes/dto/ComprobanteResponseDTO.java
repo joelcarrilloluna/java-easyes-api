@@ -12,5 +12,4 @@ public record ComprobanteResponseDTO(
         String url,
         LocalDateTime createdAt,
         String createdBy
-) {
-}
+) {}

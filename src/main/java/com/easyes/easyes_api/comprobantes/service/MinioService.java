@@ -5,12 +5,14 @@ import io.minio.PutObjectArgs;
 import io.minio.RemoveObjectArgs;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.util.UUID;
 
 @Service
+@Profile("prod")
 @RequiredArgsConstructor
 public class MinioService {
 
@@ -41,7 +43,7 @@ public class MinioService {
             //Devuelve la URL pública del archivo
             return minioUrl + "/" + bucket + "/" + nombreArchivo;
         } catch (Exception e) {
-            throw new RuntimeException("Error al subir el archivo a MinIO: " +e.getMessage());
+            throw new RuntimeException("Ocuriió un error al subir el archivo a MinIO: " +e.getMessage());
         }
     }
 
