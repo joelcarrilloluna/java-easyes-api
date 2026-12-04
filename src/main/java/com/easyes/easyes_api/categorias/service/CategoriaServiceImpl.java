@@ -80,9 +80,16 @@ public class CategoriaServiceImpl implements CategoriaService {
     public void eliminar(Integer id) {
         Categoria categoria = categoriaRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("No se encontró la categoría con el id: " + id));
-        if (transaccionRepository.existsByCategoriaId(id)) {
-            throw new RecursoEnUsoException("No se puede eliminar la categoría: " + categoria.getNombre() + ", Porque tiene transacciones asociadas");
+
+        boolean tieneTransacciones = transaccionRepository.existsByCategoriaId(id);
+
+        if(tieneTransacciones){
+            //Tiene transacciones entonces no borrar solo poner como inactivo
+            categoria.setActive(false);
+            categoriaRepository.save(categoria);
+        } else {
+            //No tiene transacciones entonces sí se puede hacer borrado físico
+            categoriaRepository.deleteById(id);
         }
-        categoriaRepository.deleteById(id);
     }
 }

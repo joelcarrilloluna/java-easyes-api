@@ -33,4 +33,8 @@ public class Categoria extends AuditableEntity {
     @Column(name = "isactive")
     private Boolean active = true;
 
+    @Column(name = "grupo_reporte")
+    @Enumerated(EnumType.STRING)
+    private GrupoReporte grupoReporte;
+
 }
