@@ -7,6 +7,7 @@ import com.easyes.easyes_api.beneficiarios.mapper.BeneficiarioMapper;
 import com.easyes.easyes_api.beneficiarios.model.Beneficiario;
 import com.easyes.easyes_api.beneficiarios.repository.BeneficiarioRepository;
 import com.easyes.easyes_api.exception.ResourceNotFoundException;
+import com.easyes.easyes_api.transacciones.repository.TransaccionRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -19,8 +20,8 @@ import java.util.List;
 public class BeneficiarioServiceImpl implements BeneficiarioService {
 
     private final BeneficiarioRepository beneficiarioRepository;
-    //private final BeneficiarioRepository beneficiarioRepository;
     private final BeneficiarioMapper beneficiarioMapper;
+    private final TransaccionRepository transaccionRepository;
 
     @Override
 
@@ -74,9 +75,18 @@ public class BeneficiarioServiceImpl implements BeneficiarioService {
     @Override
     @Transactional
     public void eliminar(Integer id){
-        if(!beneficiarioRepository.existsById(id)) {
-            throw new ResourceNotFoundException("No se encontró el beneficiario con id: "+id);
+        Beneficiario beneficiario = beneficiarioRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("No se encontró el beneficiario con el idx: "+id));
+
+        boolean tieneTransacciones = transaccionRepository.existsByBeneficiarioId(Long.valueOf(id));
+
+        if(tieneTransacciones) {
+            //Tiene transacciones solo desactivar
+            beneficiario.setActive(false);
+            beneficiarioRepository.save(beneficiario);
+        } else {
+            //No tiene transacciones se puede borrar físicamente de manera segura
+            beneficiarioRepository.deleteById(id);
         }
-        beneficiarioRepository.deleteById(id);
     }
 }
