@@ -15,4 +15,6 @@ public interface TransaccionProjection {
     BigDecimal getMonto();
     LocalDate getFechaTransaccion();
     String getDescripcion();
+    String getNombreBeneficiario();
+    Integer getBeneficiarioId();
 }

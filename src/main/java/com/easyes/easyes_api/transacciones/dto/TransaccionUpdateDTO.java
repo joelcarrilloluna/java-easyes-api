@@ -23,6 +23,8 @@ public record TransaccionUpdateDTO(
         LocalDate fechaTransaccion,
 
         @Size(max = 255, message = "La descripción solo puede tener 255 caracteres")
-        String descripcion
+        String descripcion,
+
+        Long beneficiarioId
 ) {
 }

@@ -61,12 +61,14 @@ public class JwtAuthFilter extends OncePerRequestFilter {
                 String email = jwtService.extractEmail(token);
                 String rol = jwtService.extractRol(token);
 
+                Integer tenantId = jwtService.extractTenantid(token);
+
                 UsernamePasswordAuthenticationToken authentication =
                         new UsernamePasswordAuthenticationToken(
                                 email,
                                 null,
-                                List.of(new SimpleGrantedAuthority("ROLE_" + rol))
-                        );
+                                List.of(new SimpleGrantedAuthority("ROLE_" + rol)));
+                authentication.setDetails(tenantId);
 
                 SecurityContextHolder.getContext().setAuthentication(authentication);
             }
@@ -81,5 +83,8 @@ public class JwtAuthFilter extends OncePerRequestFilter {
                     path.startsWith("/v3/api-docs") ||
                     path.startsWith("/api/v1/auth");
         }
+
+
+
 
 }

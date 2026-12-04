@@ -16,7 +16,7 @@ public interface TransaccionService {
 
     TransaccionResponseDTO createTransaccion(TransaccionCreateDTO dto);
     List<TransaccionResponseDTO> obtenerTransaccionByTenant(Integer tenantId);
-    Page<TransaccionResponseDTO> obtenerTransaccionByTenantPaginado(Integer page, Pageable pageable);
+    Page<TransaccionResponseDTO> obtenerTransaccionByTenantPaginado(Integer tenantId, LocalDate desde, LocalDate hasta, Pageable pageable);
     BigDecimal obtenerBalance(Integer tenantId, LocalDate fechaInicial, LocalDate fechaFinal);
     ResumenFinancieroDTO obtenerResumenFinanciero(Integer tenantId, LocalDate fechaInicial, LocalDate fechaFinal);
     TransaccionResponseDTO obtenerPorId(Long id);

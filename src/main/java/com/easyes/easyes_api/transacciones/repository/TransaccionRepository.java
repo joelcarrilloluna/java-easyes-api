@@ -1,5 +1,7 @@
 package com.easyes.easyes_api.transacciones.repository;
 
+import com.easyes.easyes_api.categorias.model.TipoTransaccion;
+import com.easyes.easyes_api.reportes.dto.MovimientoReporteProjection;
 import com.easyes.easyes_api.transacciones.dto.ResumenFinancieroProjection;
 import com.easyes.easyes_api.transacciones.dto.TransaccionProjection;
 import com.easyes.easyes_api.transacciones.model.Transaccion;
@@ -29,7 +31,10 @@ public interface TransaccionRepository extends JpaRepository <Transaccion, Long>
 
     Optional<Transaccion> findByIdAndTenantId(Long id, Integer tenantId);
 
-    @Query("""
+    boolean existsByBeneficiarioId(Long beneficiarioId);
+
+
+    @Query(value = """
            SELECT
                 t.id AS id,
                 t.tenantId AS tenantId,
@@ -40,13 +45,28 @@ public interface TransaccionRepository extends JpaRepository <Transaccion, Long>
                 mp.nombre AS metodoPagoNombre,
                 t.monto AS monto,
                 t.fechaTransaccion AS fechaTransaccion,
-                t.descripcion AS descripcion
+                t.descripcion AS descripcion,
+                b.id AS beneficiarioId,
+                b.nombre AS nombreBeneficiario
            FROM Transaccion t
            JOIN Categoria c ON c.id = t.categoriaId
            JOIN MetodoPago mp ON mp.id = t.metodoPagoId
+           LEFT JOIN Beneficiario b ON b.id = t.beneficiarioId
            WHERE t.tenantId = :tenantId
-        """)
-    Page<TransaccionProjection> findByTenantIdWithDetails(@Param("tenantId") Integer tenantId, Pageable pageable);
+                   AND (cast(:desde as date) IS NULL OR t.fechaTransaccion >= :desde)
+                   AND (cast(:hasta as date) IS NULL OR t.fechaTransaccion <= :hasta)
+        """,
+        countQuery = """
+        SELECT COUNT(t)
+        FROM Transaccion t
+        WHERE t.tenantId =:tenantId
+            AND (cast(:desde as date) IS NULL OR t.fechaTransaccion >= :desde)
+            AND (cast(:desde as date) IS NULL OR t.fechaTransaccion <= :hasta)
+                """)
+    Page<TransaccionProjection> findByTenantIdWithDetails(@Param("tenantId") Integer tenantId,
+                                                          @Param("desde") LocalDate desde,
+                                                          @Param("hasta") LocalDate hasta,
+                                                          Pageable pageable);
 
 
     @Query("""
@@ -60,10 +80,13 @@ public interface TransaccionRepository extends JpaRepository <Transaccion, Long>
                 mp.nombre AS metodoPagoNombre,
                 t.monto AS monto,
                 t.fechaTransaccion AS fechaTransaccion,
-                t.descripcion AS descripcion
+                t.descripcion AS descripcion,
+                b.nombre AS nombreBeneficiario,
+                b.id AS beneficiarioId
             FROM Transaccion t
-            JOIN Categoria c ON c.id = t.categoriaId
-            JOIN MetodoPago mp ON mp.id = t.metodoPagoId
+            LEFT JOIN Categoria c ON c.id = t.categoriaId
+            LEFT JOIN MetodoPago mp ON mp.id = t.metodoPagoId
+            LEFT JOIN Beneficiario b ON b.id = t.beneficiarioId
             WHERE t.id = :id
             """)
     Optional<TransaccionProjection> findByIdwithDetails(@Param("id") Long id);
@@ -86,5 +109,42 @@ public interface TransaccionRepository extends JpaRepository <Transaccion, Long>
             @Param("fechaInicial") LocalDate fechaInicial,
             @Param("fechaFinal") LocalDate fechaFinal
     );
+
+    @Query("""
+            SELECT COALESCE(SUM(t.monto), 0)
+            From Transaccion t
+            JOIN Categoria c ON c.id = t.categoriaId
+            WHERE t.tenantId = :tenantId
+            AND c.tipoTransaccion = :tipo
+            AND t.fechaTransaccion BETWEEN :desde AND :hasta
+            """)
+    BigDecimal sumarPorTipo(
+            @Param("tenantId") Integer tenantId,
+            @Param("tipo")TipoTransaccion tipo,
+            @Param("desde") LocalDate desde,
+            @Param("hasta") LocalDate hasta
+            );
+
+    @Query("""
+            SELECT
+            t.id AS id,
+            t.fechaTransaccion AS fecha,
+            t.descripcion AS descripcion,
+            t.monto AS monto,
+            c.nombre AS categoriaNombre,
+            c.tipoTransaccion AS tipo,
+            c.grupoReporte AS grupoReporte,
+            b.nombre AS beneficiarioNombre
+            FROM Transaccion t
+            JOIN Categoria c ON c.id = t.categoriaId
+            LEFT JOIN Beneficiario b ON b.id = t.beneficiarioId
+            WHERE t.tenantId =:tenantId
+            AND t.fechaTransaccion BETWEEN :desde AND :hasta
+            ORDER BY t.fechaTransaccion ASC, t.id ASC
+            """)
+    List<MovimientoReporteProjection> findMovimientosParaReporte(
+            @Param("tenantId") Integer tenantId,
+            @Param("desde") LocalDate desde,
+            @Param("hasta") LocalDate hasta);
 
 }

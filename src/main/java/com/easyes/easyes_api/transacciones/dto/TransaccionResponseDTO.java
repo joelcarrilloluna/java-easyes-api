@@ -14,6 +14,8 @@ public record TransaccionResponseDTO(
         String metodoPagoNombre,
         BigDecimal monto,
         LocalDate fechaTransaccion,
-        String descripcion
+        String descripcion,
+        String nombreBeneficiario,
+        Integer beneficiarioId
 )
 {}

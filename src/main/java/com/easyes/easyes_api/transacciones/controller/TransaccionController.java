@@ -47,6 +47,8 @@ public class TransaccionController {
     @GetMapping("/tenant/{tenantId}/paginado")
     public ResponseEntity<Page<TransaccionResponseDTO>> obtenerTransaccionesPaginadas(
             @PathVariable Integer tenantId,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate desde,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate hasta,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size,
             @RequestParam(defaultValue = "id") String sortBy,
@@ -57,7 +59,7 @@ public class TransaccionController {
                 : Sort.by(sortBy).descending();
         Pageable pageable = PageRequest.of(page, size, sort);
         Page<TransaccionResponseDTO> transacciones =
-                transaccionService.obtenerTransaccionByTenantPaginado(tenantId, pageable);
+                transaccionService.obtenerTransaccionByTenantPaginado(tenantId, desde, hasta, pageable);
         return ResponseEntity.ok(transacciones);
     }
 

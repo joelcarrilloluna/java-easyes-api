@@ -15,6 +15,7 @@ public interface TransaccionMapper {
     @Mapping(source = "categoriaNombre", target = "categoriaNombre")
     @Mapping(source = "categoriaTipo", target = "categoriaTipo")
     @Mapping(source = "metodoPagoNombre", target = "metodoPagoNombre")
+    @Mapping(source = "nombreBeneficiario", target = "nombreBeneficiario")
     TransaccionResponseDTO toResponseDTO(TransaccionProjection projection);
 
     TransaccionResponseDTO toResponseDTO(Transaccion entity);

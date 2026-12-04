@@ -1,5 +1,6 @@
 package com.easyes.easyes_api.transacciones.service;
 
+import com.easyes.easyes_api.exception.BadRequestException;
 import com.easyes.easyes_api.exception.ResourceNotFoundException;
 import com.easyes.easyes_api.transacciones.dto.*;
 import com.easyes.easyes_api.transacciones.mapper.TransaccionMapper;
@@ -44,8 +45,12 @@ public class TransaccionServiceImpl implements TransaccionService{
     @Override
     @Transactional(readOnly = true)
     public Page<TransaccionResponseDTO> obtenerTransaccionByTenantPaginado(
-            Integer tenantId, Pageable pageable){
-        return transaccionRepository.findByTenantIdWithDetails(tenantId, pageable)
+            Integer tenantId, LocalDate desde, LocalDate hasta, Pageable pageable){
+
+        if(desde != null && hasta != null && hasta.isBefore(desde)){
+            throw new BadRequestException("La fecha final no puede ser anterior a la fecha inicial");
+        }
+        return transaccionRepository.findByTenantIdWithDetails(tenantId, desde, hasta, pageable)
                 .map(transaccionMapper::toResponseDTO);
     }
 
@@ -93,11 +98,13 @@ public class TransaccionServiceImpl implements TransaccionService{
         transaccion.setMonto(dto.monto());
         transaccion.setFechaTransaccion(dto.fechaTransaccion());
         transaccion.setDescripcion(dto.descripcion());
+        transaccion.setBeneficiarioId(dto.beneficiarioId());
+
 
         Transaccion actualizada = transaccionRepository.save(transaccion);
         return transaccionRepository.findByIdwithDetails(id)
                 .map(transaccionMapper::toResponseDTO)
-                .orElseThrow(() -> new ResourceNotFoundException("Transacción no encontrada con el id: "+id));
+                .orElseThrow(() -> new ResourceNotFoundException("Transacción no encontrada con el idx: "+id));
     }
 
     @Override
