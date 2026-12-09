@@ -5,7 +5,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 
 public record LoginRequestDTO(
-        @NotNull(message = "el tenant es obligatorio")
+        //@NotNull(message = "el tenant es obligatorio")
         Integer tenantId,
 
         @NotBlank(message = "El email no puede estar vacío")
